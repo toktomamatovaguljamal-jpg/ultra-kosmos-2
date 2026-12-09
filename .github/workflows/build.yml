@@ -2,9 +2,9 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
+    push:
+      branches:
+        - main
 
 jobs:
   build:
@@ -24,13 +24,25 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev  cmake \
+            zlib1g-dev libncurses5-dev libncursesw5-dev cmake \
             libffi-dev libssl-dev ccache clang lld
 
       - name: Install Buildozer and Cython
         run: |
           pip install --upgrade pip
           pip install "cython<3.0" buildozer
+
+      - name: Install Android SDK components
+        env:
+          JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+        run: |
+          SDK_ROOT="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_ROOT"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" \
+            "platform-tools" \
+            "platforms;android-33" \
+            "build-tools;33.0.2" \
+            "build-tools;34.0.0" || true
 
       - name: Build APK with Buildozer
         run: |
@@ -41,3 +53,4 @@ jobs:
         with:
           name: ultra-kosmos-2-apk
           path: bin/*.apk
+          
